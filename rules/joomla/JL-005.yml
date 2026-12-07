@@ -15,13 +15,18 @@ summary: SQL built from request input reaches $db->setQuery() without $db->quote
 # Bare `->get()` is Joomla's dominant SQLi source but is shared with Registry/params `->get()` — so it
 # is expressed as a RECEIVER-QUALIFIED source (`$input->get`/`$jinput->get`): the engine matches `->get`
 # only when the receiver's variable or property name is `input`/`jinput`, which also covers the chained
-# `$app->input->get` / `$this->input->get` (property named `input`). The SPECIFIC JInput getters stay
-# receiver-agnostic (low collision). Still not expressible: static `JRequest::getVar` (legacy `::`).
+# `$app->input->get` / `$this->input->get` (property named `input`). The SPECIFIC JInput getters are
+# qualified the same way: a bare `->getString`/`->getRaw`/... collides with same-named methods on
+# unrelated objects (e.g. a config/env's `$this->env->getString()`), so each getter is a source only on
+# an input receiver. Still not expressible: static `JRequest::getVar` (legacy `::`).
 source: ['$_GET', '$_POST', '$_REQUEST', '$_COOKIE', '$_SERVER[REQUEST_URI]', '$_SERVER[QUERY_STRING]',
          '$_SERVER[HTTP_*]',
          '$input->get', '$jinput->get',
-         '->getString', '->getRaw', '->getArray', '->getCmd', '->getHtml', '->getBase64',
-         '->getVar', '->getWord', '->getUsername', '->getPath']
+         '$input->getString', '$jinput->getString', '$input->getRaw', '$jinput->getRaw',
+         '$input->getArray', '$jinput->getArray', '$input->getCmd', '$jinput->getCmd',
+         '$input->getHtml', '$jinput->getHtml', '$input->getBase64', '$jinput->getBase64',
+         '$input->getVar', '$jinput->getVar', '$input->getWord', '$jinput->getWord',
+         '$input->getUsername', '$jinput->getUsername', '$input->getPath', '$jinput->getPath']
 # $db->quote()/escape() and integer casts are the real SQL-safe sinks in Joomla. getInt/getUint/
 # getFloat return ints. JFilterInput::clean with a numeric/cmd filter is safe; with 'string'/'raw' it is NOT.
 sanitizers: [intval, absint, floatval, '->getInt', '->getUint', '->getFloat',

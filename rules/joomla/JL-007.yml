@@ -13,8 +13,13 @@ summary: File path built from request input reaches include/require or a file re
 #   - getString strips HTML tags but KEEPS '/' and '.' -> '../../etc/passwd' survives -> a source.
 #   - getRaw (no filtering) and getPath (PATH filter keeps [A-Za-z0-9_./-], i.e. slashes+dots) ARE sources.
 # Raw superglobals carry no Joomla filtering, so they are always sources.
+# The JInput getters are receiver-qualified to a request-input object ($input/$jinput, or a chained
+# ->input property such as $app->input / $this->input): a bare `->getString`/`->getRaw`/`->getPath`
+# collides with same-named methods on unrelated objects (e.g. a config/env's $this->env->getString()).
 source: ['$_GET', '$_POST', '$_REQUEST', '$_COOKIE',
-         '->getString', '->getRaw', '->getPath']
+         '$input->getString', '$jinput->getString',
+         '$input->getRaw', '$jinput->getRaw',
+         '$input->getPath', '$jinput->getPath']
 # basename()/realpath() and the slash-stripping JInput filters (getCmd/getWord) defeat traversal;
 # getInt/getUint/getFloat return numbers. Joomla's JPath::clean()/JFile::makeSafe() are STATIC calls,
 # which the engine already treats as proof-ending (clean) — no need to list them.
