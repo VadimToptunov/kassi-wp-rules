@@ -17,7 +17,10 @@ summary: Request input is echoed without htmlspecialchars()/$this->escape() (ref
 source: ['$_GET', '$_POST', '$_REQUEST', '$_COOKIE',
          '$_SERVER[REQUEST_URI]', '$_SERVER[QUERY_STRING]', '$_SERVER[PHP_SELF]', '$_SERVER[PATH_INFO]',
          '$_SERVER[HTTP_*]',
-         '->getRaw', '->getHtml']
+         # Receiver-qualified to a request-input object ($input/$jinput, or a chained ->input property):
+         # a bare `->getRaw`/`->getHtml` collides with same-named methods on unrelated objects.
+         '$input->getRaw', '$jinput->getRaw',
+         '$input->getHtml', '$jinput->getHtml']
 # Joomla output escaping. $this->escape() (HtmlView) wraps htmlspecialchars(); getInt/getUint/getFloat
 # return numbers. json_encode/urlencode change the context safely. NOTE: '->escape' is receiver-agnostic,
 # so $db->escape() (SQL escape, NOT HTML-safe) is also accepted here — a deliberate, documented miss
